@@ -4,7 +4,7 @@ import { client } from '../sanity/client';
 import './globals.css';
 
 const SITE_URL = 'https://parkview.community';
-const META_PIXEL_ID = '2225745461706390';
+const META_PIXEL_ID = '1173367338985997';
 
 const baseMetadata = {
   metadataBase: new URL(SITE_URL),
