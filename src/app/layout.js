@@ -4,7 +4,7 @@ import { client } from '../sanity/client';
 import './globals.css';
 
 const SITE_URL = 'https://parkview.community';
-const META_PIXEL_ID = '1173367338985997';
+const META_PIXEL_IDS = ['2225745461706390', '1173367338985997'];
 
 const baseMetadata = {
   metadataBase: new URL(SITE_URL),
@@ -67,10 +67,15 @@ export default function RootLayout({ children }) {
             n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
             t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
             (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${META_PIXEL_ID}');fbq('track', 'PageView');
+            ${META_PIXEL_IDS.map((pixelId) => `fbq('init', '${pixelId}');`).join('\n            ')}
+            fbq('track', 'PageView');
           `}
         </Script>
-        <noscript><img height="1" width="1" style={{ display: 'none' }} src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`} alt="" /></noscript>
+        <noscript>
+          {META_PIXEL_IDS.map((pixelId) => (
+            <img key={pixelId} height="1" width="1" style={{ display: 'none' }} src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`} alt="" />
+          ))}
+        </noscript>
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
