@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Header from './Header';
 import FooterSection from './FooterSection';
 import { useLanguage } from '../context/LanguageContext';
+import { trackContact } from '../lib/metaPixel';
 import { client, optimizedImageUrl } from '../sanity/client';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -176,7 +177,7 @@ export default function LegalPage({ documentId, fallback }) {
                 </Typography>
                 <Typography sx={{ fontFamily: '"Silka", sans-serif', fontSize: '0.95rem', lineHeight: 1.8, color: '#6B6661' }}>
                   {contactLead}{' '}
-                  <Box component="a" href={`mailto:${contactEmail}`} sx={{ color: '#2B2825', textDecoration: 'none', borderBottom: '1px solid #2B2825' }}>
+                  <Box component="a" href={`mailto:${contactEmail}`} onClick={() => trackContact('Email', 'legal_page')} sx={{ color: '#2B2825', textDecoration: 'none', borderBottom: '1px solid #2B2825' }}>
                     {contactEmail}
                   </Box>
                   .

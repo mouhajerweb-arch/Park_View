@@ -1,10 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Dialog, DialogContent, Box, Typography, TextField, Button, IconButton, Grid2 as Grid } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { MuiTelInput } from 'mui-tel-input';
 import { useLanguage } from '../context/LanguageContext';
 import { useRegister } from '../context/RegisterContext';
+import { trackMetaCustomEvent, trackWhatsAppLead } from '../lib/metaPixel';
 
 export default function RegisterDrawer() {
   const { lang } = useLanguage();
@@ -16,6 +17,20 @@ export default function RegisterDrawer() {
     email: '',
     remarks: ''
   });
+  const formStartedRef = useRef(false);
+
+  const handleFormStart = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    trackMetaCustomEvent('FormStart', { form_name: 'registration_form' });
+  };
+
+  const handleDismiss = () => {
+    if (formStartedRef.current) {
+      trackMetaCustomEvent('FormAbandon', { form_name: 'registration_form' });
+    }
+    closeRegister();
+  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -35,6 +50,7 @@ export default function RegisterDrawer() {
     const remarks = form.remarks.trim();
 
     if (!firstName || !lastName || !email || !phone) {
+      trackMetaCustomEvent('FormValidationError', { form_name: 'registration_form', reason: 'missing_required_fields' });
       alert(
         lang === 'ar'
           ? 'يرجى ملء جميع الحقول المطلوبة (الاسم، البريد الإلكتروني، رقم الهاتف)'
@@ -45,6 +61,7 @@ export default function RegisterDrawer() {
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
+      trackMetaCustomEvent('FormValidationError', { form_name: 'registration_form', reason: 'invalid_email' });
       alert(
         lang === 'ar'
           ? 'يرجى إدخال عنوان بريد إلكتروني صالح'
@@ -63,6 +80,8 @@ export default function RegisterDrawer() {
     message += '\n_Request sent from the website registration popup_';
 
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    trackWhatsAppLead('registration_form');
+    formStartedRef.current = false;
     window.open(whatsappUrl, '_blank');
     closeRegister();
   };
@@ -104,7 +123,7 @@ export default function RegisterDrawer() {
   return (
     <Dialog
       open={isOpen}
-      onClose={closeRegister}
+      onClose={handleDismiss}
       scroll="body"
       slotProps={{
         backdrop: {
@@ -132,7 +151,7 @@ export default function RegisterDrawer() {
       >
         {/* Close Button */}
         <IconButton 
-          onClick={closeRegister} 
+          onClick={handleDismiss} 
           sx={{ 
             position: 'absolute', 
             top: 20, 
@@ -197,6 +216,7 @@ export default function RegisterDrawer() {
           <Box
             component="form"
             onSubmit={handleSubmit}
+            onFocusCapture={handleFormStart}
             dir={lang === 'ar' ? 'rtl' : 'ltr'}
             sx={{
               display: 'flex',

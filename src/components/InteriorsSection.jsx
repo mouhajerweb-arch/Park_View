@@ -4,6 +4,7 @@ import { Box, Container, Grid2 as Grid, Typography } from '@mui/material';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
+import { trackContentInteraction } from '../lib/metaPixel';
 import LearnMoreLink from './LearnMoreLink';
 import { optimizedImageUrl } from '../sanity/client';
 
@@ -161,7 +162,10 @@ export default function InteriorsSection({ sectionData }) {
             ].map((tab) => (
               <Box
                 key={tab.id}
-                onClick={() => setActiveRoom(tab.id)}
+                onClick={() => {
+                  setActiveRoom(tab.id);
+                  trackContentInteraction('interiors', 'select_room', tab.id);
+                }}
                 sx={{
                   fontFamily: '"Silka", sans-serif',
                   fontWeight: 500,

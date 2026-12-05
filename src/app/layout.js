@@ -1,5 +1,6 @@
 import Script from 'next/script';
 import ClientLayout from '../components/ClientLayout';
+import MetaPixelPageView from '../components/MetaPixelPageView';
 import { client } from '../sanity/client';
 import './globals.css';
 
@@ -76,6 +77,7 @@ export default function RootLayout({ children }) {
             <img key={pixelId} height="1" width="1" style={{ display: 'none' }} src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`} alt="" />
           ))}
         </noscript>
+        <MetaPixelPageView />
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

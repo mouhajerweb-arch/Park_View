@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { translations } from './translations';
 import { usePathname, useRouter } from 'next/navigation';
+import { trackMetaCustomEvent } from '../lib/metaPixel';
 
 const LanguageContext = createContext();
 
@@ -69,6 +70,7 @@ export function LanguageProvider({ children }) {
 
   const toggleLanguage = () => {
     const next = lang === 'en' ? 'ar' : 'en';
+    trackMetaCustomEvent('LanguageChange', { from_language: lang, to_language: next });
     // Build new path preserving current page but swapping language suffix
     const segments = pathname.split('/').filter(Boolean);
     const baseSegments = segments.slice(0, -1); // drop current language
@@ -90,6 +92,8 @@ export function LanguageProvider({ children }) {
 
   const navigateWithLoader = (path) => {
     if (!path || pathname === path) return;
+
+    trackMetaCustomEvent('NavigationClick', { from_path: pathname, to_path: path });
 
     loaderStartedAtRef.current = Date.now();
     routeStartPathRef.current = pathname;

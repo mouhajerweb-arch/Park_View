@@ -4,6 +4,7 @@ import { Box, Container, Grid2 as Grid, Typography } from '@mui/material';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
+import { trackContentInteraction } from '../lib/metaPixel';
 import { optimizedImageUrl } from '../sanity/client';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -152,7 +153,10 @@ export default function HolisticLivingSection({ sectionData }) {
             ].map((tab) => (
               <Box
                 key={tab.id}
-                onClick={() => setActivePhase(tab.id)}
+                onClick={() => {
+                  setActivePhase(tab.id);
+                  trackContentInteraction('holistic_living', 'select_phase', tab.id);
+                }}
                 sx={{
                   fontFamily: '"Silka", sans-serif',
                   fontSize: '0.85rem',
