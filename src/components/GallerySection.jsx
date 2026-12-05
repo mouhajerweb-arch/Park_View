@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
 import { client, optimizedImageUrl, urlFor } from '../sanity/client';
+import { trackContentInteraction } from '../lib/metaPixel';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -316,6 +317,7 @@ export default function GallerySection({ sectionData }) {
     if (isTransitioning || dotIndex === activeDot || !trackRef.current) return;
     setIsTransitioning(true);
     setActiveDot(dotIndex);
+    trackContentInteraction('gallery', 'select_slide', String(dotIndex + 1));
 
     const targetIndex = N + dotIndex;
     const centerOffset = (wrapperWidth - slideWidth) / 2;
@@ -381,6 +383,7 @@ export default function GallerySection({ sectionData }) {
 
     currentIndexRef.current = nearestIndex;
     setActiveDot((nearestIndex - N + N) % N);
+    trackContentInteraction('gallery', 'swipe', String(((nearestIndex - N + N) % N) + 1));
 
     const targetOffset = -nearestIndex * step + centerOffset;
     setIsTransitioning(true);
@@ -421,6 +424,7 @@ export default function GallerySection({ sectionData }) {
     
     setClickCoords(coords);
     setZoomedImage(img);
+    trackContentInteraction('gallery', 'open_image', img.titleEn || img.titleAr || 'untitled');
 
     // Save current scroll position before scrolling automatically
     originalScrollRef.current = window.scrollY;
@@ -472,6 +476,7 @@ export default function GallerySection({ sectionData }) {
 
   // Zoom-out back to original place in the slider and scroll back to initial viewport
   const handleCloseZoom = () => {
+    trackContentInteraction('gallery', 'close_image', zoomedImage?.titleEn || zoomedImage?.titleAr || 'untitled');
     if (overlayRef.current && clickCoords) {
       if (textOverlayRef.current) {
         gsap.to(textOverlayRef.current.children, {

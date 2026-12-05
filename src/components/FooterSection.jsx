@@ -10,6 +10,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { useLanguage } from '../context/LanguageContext';
 import { client } from '../sanity/client';
+import { trackContact, trackMetaCustomEvent, trackWhatsAppContact } from '../lib/metaPixel';
 
 const getSocialIcon = (platform) => {
   switch (platform) {
@@ -153,6 +154,14 @@ export default function FooterSection() {
                   key={idx}
                   component="a"
                   href={social.url}
+                  aria-label={`${social.platform} link`}
+                  onClick={() => {
+                    if (social.platform?.toLowerCase() === 'whatsapp') {
+                      trackWhatsAppContact('footer_social_icon');
+                    } else {
+                      trackMetaCustomEvent('SocialLinkClick', { platform: social.platform, placement: 'footer' });
+                    }
+                  }}
                   sx={{
                     width: 34,
                     height: 34,
@@ -230,6 +239,8 @@ export default function FooterSection() {
               <Box
                 component="a"
                 href={getPhoneHref(displayPhone)}
+                aria-label="Call Park View"
+                onClick={() => trackContact('Phone', 'footer')}
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -254,6 +265,8 @@ export default function FooterSection() {
                 href={`https://wa.me/${String(displayWhatsapp || '').replace(/[^\d]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Contact Park View on WhatsApp"
+                onClick={() => trackWhatsAppContact('footer_contact_link')}
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -276,6 +289,8 @@ export default function FooterSection() {
               <Box
                 component="a"
                 href={`mailto:${displayEmail}`}
+                aria-label="Email Park View"
+                onClick={() => trackContact('Email', 'footer')}
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -300,6 +315,8 @@ export default function FooterSection() {
                 href={footerData?.mapsUrl || getMapHref(displayAddress)}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="View Park View location on the map"
+                onClick={() => trackContact('Map', 'footer')}
                 sx={{
                   display: 'flex',
                   alignItems: 'flex-start',

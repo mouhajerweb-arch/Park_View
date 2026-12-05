@@ -4,6 +4,7 @@ import { Box, Typography } from '@mui/material';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
+import { trackContentInteraction } from '../lib/metaPixel';
 import { optimizedImageUrl } from '../sanity/client';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -215,7 +216,10 @@ export default function ThreeWaysSection({ sectionData }) {
             {['orchid', 'lavender', 'magnolia'].map((tab) => (
               <Box
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  setActiveTab(tab);
+                  trackContentInteraction('residential_phases', 'select_phase', tab);
+                }}
                 sx={{
                   fontFamily: '"Silka", sans-serif',
                   fontWeight: 500,

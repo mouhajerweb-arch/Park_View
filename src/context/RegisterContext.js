@@ -1,11 +1,15 @@
 'use client';
 import React, { createContext, useContext, useState } from 'react';
+import { trackMetaCustomEvent } from '../lib/metaPixel';
 
 const RegisterContext = createContext();
 
 export function RegisterProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false);
-  const openRegister = () => setIsOpen(true);
+  const openRegister = () => {
+    trackMetaCustomEvent('RegistrationIntent', { action: 'open_form' });
+    setIsOpen(true);
+  };
   const closeRegister = () => setIsOpen(false);
 
   return (

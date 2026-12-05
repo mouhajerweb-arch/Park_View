@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Box, Container, Typography, TextField, Button, Grid2 as Grid } from '@mui/material';
 import { MuiTelInput } from 'mui-tel-input';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -7,6 +7,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useLanguage } from '../context/LanguageContext';
 import { client } from '../sanity/client';
+import { trackContact, trackMetaCustomEvent, trackWhatsAppLead } from '../lib/metaPixel';
 
 const getPhoneHref = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 const getMapHref = (address, latitude, longitude) => {
@@ -25,6 +26,13 @@ export default function ContactFormSection({ sectionData }) {
   });
 
   const [contactData, setContactData] = useState(sectionData || null);
+  const formStartedRef = useRef(false);
+
+  const handleFormStart = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    trackMetaCustomEvent('FormStart', { form_name: 'contact_form' });
+  };
 
   useEffect(() => {
     if (sectionData) {
@@ -70,12 +78,14 @@ export default function ContactFormSection({ sectionData }) {
     );
 
     if (!firstName || !lastName || !email || !phone) {
+      trackMetaCustomEvent('FormValidationError', { form_name: 'contact_form', reason: 'missing_required_fields' });
       alert(missingFieldsMsg);
       return;
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
+      trackMetaCustomEvent('FormValidationError', { form_name: 'contact_form', reason: 'invalid_email' });
       alert(
         lang === 'ar'
           ? 'يرجى إدخال عنوان بريد إلكتروني صالح'
@@ -94,6 +104,7 @@ export default function ContactFormSection({ sectionData }) {
     message += '\n_Request sent from the website contact section_';
 
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    trackWhatsAppLead('contact_form');
     window.open(whatsappUrl, '_blank');
   };
 
@@ -215,6 +226,8 @@ export default function ContactFormSection({ sectionData }) {
                 <Box
                   component="a"
                   href={getPhoneHref(displayPhone)}
+                  aria-label="Call Park View"
+                  onClick={() => trackContact('Phone', 'contact_section')}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -259,6 +272,8 @@ export default function ContactFormSection({ sectionData }) {
                 <Box
                   component="a"
                   href={`mailto:${displayEmail}`}
+                  aria-label="Email Park View"
+                  onClick={() => trackContact('Email', 'contact_section')}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -304,6 +319,8 @@ export default function ContactFormSection({ sectionData }) {
                   href={getMapHref(displayAddress, mapLatitude, mapLongitude)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="View Park View location on the map"
+                  onClick={() => trackContact('Map', 'contact_section')}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -415,6 +432,7 @@ export default function ContactFormSection({ sectionData }) {
               <Box
                 component="form"
                 onSubmit={handleSubmit}
+                onFocusCapture={handleFormStart}
                 dir={lang === 'ar' ? 'rtl' : 'ltr'}
                 sx={{
                   width: '100%',

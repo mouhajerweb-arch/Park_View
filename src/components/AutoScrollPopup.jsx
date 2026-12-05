@@ -4,6 +4,7 @@ import { Dialog, DialogContent, Box, Typography, Button, IconButton } from '@mui
 import CloseIcon from '@mui/icons-material/Close';
 import { useLanguage } from '../context/LanguageContext';
 import { client, optimizedImageUrl } from '../sanity/client';
+import { trackMetaCustomEvent, trackWhatsAppContact } from '../lib/metaPixel';
 
 const fallbackPopup = {
   enabled: true,
@@ -86,6 +87,7 @@ export default function AutoScrollPopup() {
     const message = popupData.whatsappMessage?.[lang] || popupData.whatsappMessage?.en || fallbackPopup.whatsappMessage.en;
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+    trackWhatsAppContact('scroll_popup');
     window.open(whatsappUrl, '_blank');
     setIsOpen(false);
   };
@@ -124,7 +126,10 @@ export default function AutoScrollPopup() {
     >
       <DialogContent sx={{ p: 0, position: 'relative' }}>
         <IconButton
-          onClick={() => setIsOpen(false)}
+          onClick={() => {
+            trackMetaCustomEvent('PopupInteraction', { popup: 'scroll_offer', action: 'close' });
+            setIsOpen(false);
+          }}
           sx={{
             position: 'absolute',
             top: 16,
@@ -222,6 +227,7 @@ export default function AutoScrollPopup() {
 
             <Button
               onClick={handleWhatsAppRedirect}
+              aria-label="Contact Park View on WhatsApp"
               variant="contained"
               fullWidth
               sx={{

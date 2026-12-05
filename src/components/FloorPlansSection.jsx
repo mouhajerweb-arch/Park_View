@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
 import { client, optimizedImageUrl } from '../sanity/client';
+import { trackContentInteraction, trackWhatsAppContact } from '../lib/metaPixel';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -188,6 +189,7 @@ export default function FloorPlansSection({ sectionData }) {
       ? `مرحباً، أود الحصول على مخططات الطوابق والكتيب الخاص بـ ${unitName} في مشروع بارك فيو يعفور.`
       : `Hello, I would like to request the floor plan layout plans and brochure catalog for ${unitName} at Park View Yaafour.`;
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    trackWhatsAppContact('floor_plans');
     window.open(whatsappUrl, '_blank');
   };
 
@@ -264,7 +266,10 @@ export default function FloorPlansSection({ sectionData }) {
             {blocksList.map((block) => (
               <Box
                 key={block.id}
-                onClick={() => setActiveBlock(block.id)}
+                onClick={() => {
+                  setActiveBlock(block.id);
+                  trackContentInteraction('floor_plans', 'select_block', block.id);
+                }}
                 sx={{
                   fontFamily: '"Silka", sans-serif',
                   fontSize: '0.85rem',
@@ -311,7 +316,10 @@ export default function FloorPlansSection({ sectionData }) {
               return (
                 <Box
                   key={unitKey}
-                  onClick={() => setActiveUnit(unitKey)}
+                  onClick={() => {
+                    setActiveUnit(unitKey);
+                    trackContentInteraction('floor_plans', 'select_unit', unitKey);
+                  }}
                   sx={{
                     fontFamily: '"Silka", sans-serif',
                     fontWeight: activeUnit === unitKey ? 600 : 400,
